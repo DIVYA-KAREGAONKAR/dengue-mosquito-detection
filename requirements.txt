@@ -1,0 +1,7 @@
+(ultralytics>=8.0.0)
+opencv-python>=4.5.5.64
+Pillow>=9.0.0
+numpy>=1.23.0
+# Optional: needed to export to TFLite (omit if you don't need export)
+tensorflow>=2.11.0
+

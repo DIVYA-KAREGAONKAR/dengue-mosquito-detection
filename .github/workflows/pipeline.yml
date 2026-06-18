@@ -1,0 +1,46 @@
+name: CI
+
+on:
+	push:
+		branches: [ main ]
+	pull_request:
+		branches: [ main ]
+
+jobs:
+	check:
+		name: Syntax + basic checks
+		runs-on: ubuntu-latest
+		steps:
+			- name: Checkout
+				uses: actions/checkout@v4
+
+			- name: Setup Python
+				uses: actions/setup-python@v4
+				with:
+					python-version: '3.10'
+
+			- name: Upgrade pip
+				run: python -m pip install --upgrade pip setuptools wheel
+
+			- name: Syntax check (compile all .py)
+				run: python -m compileall -q .
+
+			- name: Verify README and requirements
+				run: |
+					python - <<'PY'
+					from pathlib import Path
+					readme = Path('README.md')
+					req = Path('requirements.txt')
+					if not readme.exists():
+							raise SystemExit('README.md is missing')
+					if not req.exists():
+							raise SystemExit('requirements.txt is missing')
+					print('README and requirements found.')
+					print('requirements.txt size:', req.stat().st_size)
+					PY
+
+			- name: Notes
+				run: |
+					echo "This workflow performs basic static checks only."
+					echo "It intentionally skips installing heavy packages like TensorFlow."
+
